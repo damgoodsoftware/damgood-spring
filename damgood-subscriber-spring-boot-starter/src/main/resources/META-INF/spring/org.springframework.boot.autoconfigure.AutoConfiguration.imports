@@ -1,0 +1,3 @@
+com.damgoodsoftware.subscriber.autoconfigure.SubscriberAutoConfiguration
+com.damgoodsoftware.subscriber.autoconfigure.SubscriberSheetsAutoConfiguration
+com.damgoodsoftware.subscriber.autoconfigure.SubscriberInMemoryAutoConfiguration
