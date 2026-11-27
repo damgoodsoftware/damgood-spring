@@ -12,9 +12,9 @@ dependencies {
     api(platform("com.google.cloud:libraries-bom:26.93.0"))
 
     constraints {
-        api("com.damgoodsoftware:damgood-subscriber:${project.version}")
-        api("com.damgoodsoftware:damgood-subscriber-spring-boot-starter:${project.version}")
-        api("com.damgoodsoftware:damgood-google-sheets-spring-boot-starter:${project.version}")
+        api(project(":damgood-subscriber"))
+        api(project(":damgood-subscriber-spring-boot-starter"))
+        api(project(":damgood-google-sheets-spring-boot-starter"))
         api("com.google.apis:google-api-services-sheets:v4-rev20261109-2.9.2")
     }
 }

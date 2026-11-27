@@ -3,8 +3,12 @@ plugins {
 }
 
 allprojects {
-    group = "com.damgoodsoftware"
-    version = "0.1.0-SNAPSHOT"
+    group = "com.damgoodsoftware.spring"
+    version = if (providers.environmentVariable("JITPACK").orNull == "true") {
+        providers.environmentVariable("VERSION").get()
+    } else {
+        "0.1.0-SNAPSHOT"
+    }
 
     repositories {
         mavenCentral()
