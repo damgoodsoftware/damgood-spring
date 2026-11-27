@@ -1,7 +1,6 @@
 plugins {
     `java-library`
     `maven-publish`
-    id("io.spring.dependency-management")
 }
 
 java {
@@ -12,13 +11,9 @@ java {
     withJavadocJar()
 }
 
-dependencyManagement {
-    imports {
-        mavenBom("org.springframework.boot:spring-boot-dependencies:4.2.0")
-    }
-}
-
 dependencies {
+    implementation(platform("org.springframework.boot:spring-boot-dependencies:4.2.0"))
+    annotationProcessor(platform("org.springframework.boot:spring-boot-dependencies:4.2.0"))
     api(project(":damgood-subscriber"))
     api("org.springframework.boot:spring-boot-autoconfigure")
     api("org.springframework.boot:spring-boot-starter-validation")
@@ -34,6 +29,14 @@ publishing {
     publications {
         create<MavenPublication>("mavenJava") {
             from(components["java"])
+            versionMapping {
+                usage("java-api") {
+                    fromResolutionOf("runtimeClasspath")
+                }
+                usage("java-runtime") {
+                    fromResolutionResult()
+                }
+            }
         }
     }
 }

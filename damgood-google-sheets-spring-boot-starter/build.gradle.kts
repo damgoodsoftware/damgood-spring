@@ -1,7 +1,6 @@
 plugins {
     `java-library`
     `maven-publish`
-    id("io.spring.dependency-management")
 }
 
 java {
@@ -12,14 +11,10 @@ java {
     withJavadocJar()
 }
 
-dependencyManagement {
-    imports {
-        mavenBom("org.springframework.boot:spring-boot-dependencies:4.2.0")
-        mavenBom("com.google.cloud:libraries-bom:26.93.0")
-    }
-}
-
 dependencies {
+    implementation(platform("org.springframework.boot:spring-boot-dependencies:4.2.0"))
+    implementation(platform("com.google.cloud:libraries-bom:26.93.0"))
+    annotationProcessor(platform("org.springframework.boot:spring-boot-dependencies:4.2.0"))
     api("com.google.apis:google-api-services-sheets:v4-rev20261109-2.9.2")
     implementation("org.springframework.boot:spring-boot-autoconfigure")
     implementation("com.google.auth:google-auth-library-oauth2-http")
@@ -36,6 +31,14 @@ publishing {
     publications {
         create<MavenPublication>("mavenJava") {
             from(components["java"])
+            versionMapping {
+                usage("java-api") {
+                    fromResolutionOf("runtimeClasspath")
+                }
+                usage("java-runtime") {
+                    fromResolutionResult()
+                }
+            }
         }
     }
 }
