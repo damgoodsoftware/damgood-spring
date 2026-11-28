@@ -27,8 +27,7 @@ class SubscriberInMemoryAutoConfigurationTest {
                     ConfigurationPropertiesAutoConfiguration.class,
                     SubscriberAutoConfiguration.class,
                     SubscriberSheetsAutoConfiguration.class,
-                    SubscriberInMemoryAutoConfiguration.class
-            ));
+                    SubscriberInMemoryAutoConfiguration.class));
 
     @Configuration(proxyBeanMethods = false)
     static class CustomStoreConfiguration {
@@ -47,7 +46,8 @@ class SubscriberInMemoryAutoConfigurationTest {
                     assertThat(context).hasNotFailed();
                     assertThat(context).hasSingleBean(SubscriberService.class);
                     assertThat(context.getBean("inMemorySubscriberStoreFactory", SubscriberStoreFactory.class)
-                            .isConfigured()).isTrue();
+                                    .isConfigured())
+                            .isTrue();
                 });
 
         assertThat(output)
@@ -73,8 +73,7 @@ class SubscriberInMemoryAutoConfigurationTest {
                 .withBean(Sheets.class, () -> mock(Sheets.class))
                 .withPropertyValues(
                         "damgood.subscribers.in-memory.enabled=true",
-                        "damgood.subscribers.sheets.spreadsheet-id=sheet-123"
-                )
+                        "damgood.subscribers.sheets.spreadsheet-id=sheet-123")
                 .run(context -> {
                     assertThat(context).hasFailed();
                     assertThat(context.getStartupFailure())

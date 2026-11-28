@@ -18,9 +18,7 @@ class SubscriberAutoConfigurationTest {
 
     private final ApplicationContextRunner contextRunner = new ApplicationContextRunner()
             .withConfiguration(AutoConfigurations.of(
-                    ConfigurationPropertiesAutoConfiguration.class,
-                    SubscriberAutoConfiguration.class
-            ));
+                    ConfigurationPropertiesAutoConfiguration.class, SubscriberAutoConfiguration.class));
 
     @Configuration(proxyBeanMethods = false)
     static class TestStoreConfiguration {
@@ -54,9 +52,7 @@ class SubscriberAutoConfigurationTest {
         contextRunner
                 .withUserConfiguration(TestStoreConfiguration.class)
                 .withPropertyValues(
-                        "damgood.subscribers.enabled=false",
-                        "damgood.subscribers.enabled-sources=landing-soon"
-                )
+                        "damgood.subscribers.enabled=false", "damgood.subscribers.enabled-sources=landing-soon")
                 .run(context -> {
                     assertThat(context).hasNotFailed();
                     assertThat(context).hasSingleBean(SubscriberService.class);
@@ -71,19 +67,16 @@ class SubscriberAutoConfigurationTest {
     void missingStoreFailsWhenSignupsAreEnabled() {
         contextRunner.run(context -> {
             assertThat(context).hasFailed();
-            assertThat(context.getStartupFailure())
-                    .hasStackTraceContaining("no SubscriberStore is configured");
+            assertThat(context.getStartupFailure()).hasStackTraceContaining("no SubscriberStore is configured");
         });
     }
 
     @Test
     void disabledSignupsDoNotRequireStore() {
-        contextRunner
-                .withPropertyValues("damgood.subscribers.enabled=false")
-                .run(context -> {
-                    assertThat(context).hasNotFailed();
-                    assertThat(context).hasSingleBean(SubscriberService.class);
-                });
+        contextRunner.withPropertyValues("damgood.subscribers.enabled=false").run(context -> {
+            assertThat(context).hasNotFailed();
+            assertThat(context).hasSingleBean(SubscriberService.class);
+        });
     }
 
     @Test
@@ -93,8 +86,7 @@ class SubscriberAutoConfigurationTest {
                 .withPropertyValues(
                         "site.signup.enabled=true",
                         "site.signup.enabled-sources=custom-source",
-                        "damgood.subscribers.enabled=false"
-                )
+                        "damgood.subscribers.enabled=false")
                 .run(context -> {
                     assertThat(context).hasNotFailed();
                     var policy = context.getBean(SubscriberPolicy.class);
@@ -107,8 +99,8 @@ class SubscriberAutoConfigurationTest {
     @Test
     void multipleStoresFailWhenSignupsAreEnabled() {
         contextRunner
-                .withBean("firstSubscriberStore", SubscriberStore.class, () -> emptyStore())
-                .withBean("secondSubscriberStore", SubscriberStore.class, () -> emptyStore())
+                .withBean("firstSubscriberStore", SubscriberStore.class, SubscriberAutoConfigurationTest::emptyStore)
+                .withBean("secondSubscriberStore", SubscriberStore.class, SubscriberAutoConfigurationTest::emptyStore)
                 .run(context -> {
                     assertThat(context).hasFailed();
                     assertThat(context.getStartupFailure())

@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+
+echo "Running Spotless check before push..."
+[ -n "${JAVA_HOME:-}" ] || export JAVA_HOME="$(grep -s '^org.gradle.java.home=' "${GRADLE_USER_HOME:-$HOME/.gradle}/gradle.properties" | cut -d'=' -f2- | tr -d '\r')"
+./gradlew spotlessCheck

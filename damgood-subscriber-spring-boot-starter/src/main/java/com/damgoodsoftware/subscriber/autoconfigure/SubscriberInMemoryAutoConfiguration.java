@@ -24,8 +24,9 @@ public class SubscriberInMemoryAutoConfiguration {
 
             @Override
             public SubscriberStore createStore() {
-                log.warn("In-memory subscriber storage is enabled. It is intended for local development and testing "
-                        + "only; subscriber data is lost when the application stops and is not shared across instances.");
+                log.warn(
+                        "In-memory subscriber storage is enabled. It is intended for local development and testing "
+                                + "only; subscriber data is lost when the application stops and is not shared across instances.");
                 return new InMemorySubscriberStore();
             }
         };

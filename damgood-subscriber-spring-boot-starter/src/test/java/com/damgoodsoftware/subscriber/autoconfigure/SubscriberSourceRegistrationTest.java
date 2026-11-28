@@ -2,12 +2,7 @@ package com.damgoodsoftware.subscriber.autoconfigure;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.damgoodsoftware.subscriber.SimpleSubscriberSource;
-import com.damgoodsoftware.subscriber.Subscriber;
-import com.damgoodsoftware.subscriber.SubscriberPolicy;
-import com.damgoodsoftware.subscriber.SubscriberSource;
-import com.damgoodsoftware.subscriber.SubscriberSourceCatalog;
-import com.damgoodsoftware.subscriber.SubscriberStore;
+import com.damgoodsoftware.subscriber.*;
 import com.damgoodsoftware.subscriber.annotation.EnableSubscriberSources;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -21,9 +16,7 @@ class SubscriberSourceRegistrationTest {
 
     private final ApplicationContextRunner contextRunner = new ApplicationContextRunner()
             .withConfiguration(AutoConfigurations.of(
-                    ConfigurationPropertiesAutoConfiguration.class,
-                    SubscriberAutoConfiguration.class
-            ));
+                    ConfigurationPropertiesAutoConfiguration.class, SubscriberAutoConfiguration.class));
 
     enum PageSource implements SubscriberSource {
         LANDING("landing-soon"),
@@ -103,7 +96,8 @@ class SubscriberSourceRegistrationTest {
 
                     assertThat(policy.isSourceEnabled(PageSource.LANDING)).isTrue();
                     assertThat(policy.isSourceEnabled(PageSource.LAUNCH)).isFalse();
-                    assertThat(policy.isSourceEnabled(SimpleSubscriberSource.of("other"))).isFalse();
+                    assertThat(policy.isSourceEnabled(SimpleSubscriberSource.of("other")))
+                            .isFalse();
                 });
     }
 
@@ -139,20 +133,18 @@ class SubscriberSourceRegistrationTest {
                 .withPropertyValues("damgood.subscribers.enabled=false")
                 .run(context -> {
                     assertThat(context).hasFailed();
-                    assertThat(context.getStartupFailure())
-                            .hasStackTraceContaining("only accepts enum types");
+                    assertThat(context.getStartupFailure()).hasStackTraceContaining("only accepts enum types");
                 });
     }
 
     @Test
     void emptyEnabledSourcesStillAllowsAnyNonblankTypedSource() {
-        contextRunner
-                .withUserConfiguration(EnumSourcesConfiguration.class)
-                .run(context -> {
-                    assertThat(context).hasNotFailed();
-                    assertThat(context.getBean(SubscriberPolicy.class)
-                            .isSourceEnabled(SimpleSubscriberSource.of("unlisted-source"))).isTrue();
-                });
+        contextRunner.withUserConfiguration(EnumSourcesConfiguration.class).run(context -> {
+            assertThat(context).hasNotFailed();
+            assertThat(context.getBean(SubscriberPolicy.class)
+                            .isSourceEnabled(SimpleSubscriberSource.of("unlisted-source")))
+                    .isTrue();
+        });
     }
 
     private static SubscriberStore emptyStore() {

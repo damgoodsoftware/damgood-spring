@@ -14,10 +14,7 @@ import java.lang.annotation.Target;
  */
 @Target({ElementType.FIELD, ElementType.RECORD_COMPONENT, ElementType.PARAMETER})
 @Retention(RetentionPolicy.RUNTIME)
-@Constraint(validatedBy = {
-        EnabledStringSourceValidator.class,
-        EnabledSubscriberSourceValidator.class
-})
+@Constraint(validatedBy = {EnabledStringSourceValidator.class, EnabledSubscriberSourceValidator.class})
 public @interface EnabledSource {
 
     String message() default "Subscriptions are currently closed for this source";

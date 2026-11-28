@@ -6,13 +6,7 @@ import com.google.api.services.sheets.v4.Sheets;
 import com.google.api.services.sheets.v4.model.ValueRange;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -29,7 +23,8 @@ public class GoogleSheetsSubscriberStore implements SubscriberStore {
     public GoogleSheetsSubscriberStore(Sheets sheets, SubscribersProperties.Sheets properties) {
         this.sheets = Objects.requireNonNull(sheets, "sheets must not be null");
         this.properties = Objects.requireNonNull(properties, "properties must not be null");
-        if (properties.getSpreadsheetId() == null || properties.getSpreadsheetId().isBlank()) {
+        if (properties.getSpreadsheetId() == null
+                || properties.getSpreadsheetId().isBlank()) {
             throw new IllegalArgumentException("Subscriber Sheets storage requires a nonblank spreadsheet-id");
         }
         if (properties.getSheetName() == null || properties.getSheetName().isBlank()) {
@@ -65,9 +60,9 @@ public class GoogleSheetsSubscriberStore implements SubscriberStore {
             Integer timestampColumn = findColumnIndex(headerIndex, columns.getTimestamp());
             Integer sourceColumn = findColumnIndex(headerIndex, columns.getSource());
 
-            int maxColumn = Math.max(emailColumn,
-                    Math.max(timestampColumn != null ? timestampColumn : 0,
-                            sourceColumn != null ? sourceColumn : 0));
+            int maxColumn = Math.max(
+                    emailColumn,
+                    Math.max(timestampColumn != null ? timestampColumn : 0, sourceColumn != null ? sourceColumn : 0));
             List<Object> row = new ArrayList<>(Collections.nCopies(maxColumn + 1, ""));
             row.set(emailColumn, sanitizeCell(subscriber.email()));
             if (timestampColumn != null) {
@@ -78,15 +73,20 @@ public class GoogleSheetsSubscriberStore implements SubscriberStore {
             }
 
             var body = new ValueRange().setValues(List.of(row));
-            sheets.spreadsheets().values()
-                    .append(properties.getSpreadsheetId(),
-                            quoteSheetName(properties.getSheetName()) + "!A:" + getSheetColumnNotation(maxColumn), body)
+            sheets.spreadsheets()
+                    .values()
+                    .append(
+                            properties.getSpreadsheetId(),
+                            quoteSheetName(properties.getSheetName()) + "!A:" + getSheetColumnNotation(maxColumn),
+                            body)
                     .setValueInputOption("USER_ENTERED")
                     .setInsertDataOption("INSERT_ROWS")
                     .execute();
 
-            log.info("Saved subscriber from '{}' to sheet '{}'",
-                    normalize(subscriber.source().slug()), properties.getSheetName());
+            log.info(
+                    "Saved subscriber from '{}' to sheet '{}'",
+                    normalize(subscriber.source().slug()),
+                    properties.getSheetName());
         } catch (IOException e) {
             throw new UncheckedIOException("Failed to append subscriber to Google Sheets", e);
         }
@@ -98,17 +98,19 @@ public class GoogleSheetsSubscriberStore implements SubscriberStore {
     }
 
     private List<List<Object>> fetchRange(String range) throws IOException {
-        ValueRange response = sheets.spreadsheets().values()
+        ValueRange response = sheets.spreadsheets()
+                .values()
                 .get(properties.getSpreadsheetId(), range)
                 .execute();
         return response.getValues() != null ? response.getValues() : List.of();
     }
 
     private int requireEmailColumn(Map<String, Integer> headerIndex) {
-        Integer emailColumn = findColumnIndex(headerIndex, properties.getColumns().getEmail());
+        Integer emailColumn =
+                findColumnIndex(headerIndex, properties.getColumns().getEmail());
         if (emailColumn == null) {
-            throw new IllegalStateException("Required column '" + properties.getColumns().getEmail()
-                    + "' not found in sheet '" + properties.getSheetName() + "'");
+            throw new IllegalStateException("Required column '"
+                    + properties.getColumns().getEmail() + "' not found in sheet '" + properties.getSheetName() + "'");
         }
         return emailColumn;
     }

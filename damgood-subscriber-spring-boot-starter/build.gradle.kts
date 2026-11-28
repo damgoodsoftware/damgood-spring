@@ -20,6 +20,8 @@ dependencies {
 mavenPublishing {
     pom {
         name.set("DamGood Subscriber Spring Boot Starter")
-        description.set("Spring Boot auto-configuration for DamGood subscriber services, validation, and subscriber stores, including Google Sheets persistence when configured.")
+        description.set(
+            "Spring Boot auto-configuration for DamGood subscriber services, validation, and subscriber stores, including Google Sheets persistence when configured.",
+        )
     }
 }

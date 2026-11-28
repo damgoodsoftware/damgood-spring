@@ -14,8 +14,8 @@ final class EnumSubscriberSourceCatalog implements SubscriberSourceCatalog {
         List<SubscriberSource> registeredSources = new ArrayList<>();
         for (Class<? extends SubscriberSource> sourceType : sourceTypes) {
             if (!sourceType.isEnum()) {
-                throw new IllegalArgumentException("@EnableSubscriberSources only accepts enum types: "
-                        + sourceType.getName());
+                throw new IllegalArgumentException(
+                        "@EnableSubscriberSources only accepts enum types: " + sourceType.getName());
             }
             Object[] constants = sourceType.getEnumConstants();
             for (Object constant : constants) {

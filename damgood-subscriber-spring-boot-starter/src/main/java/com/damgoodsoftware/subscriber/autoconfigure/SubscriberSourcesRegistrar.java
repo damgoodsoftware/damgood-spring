@@ -5,6 +5,7 @@ import com.damgoodsoftware.subscriber.annotation.EnableSubscriberSources;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.support.BeanDefinitionBuilder;
 import org.springframework.beans.factory.support.BeanDefinitionReaderUtils;
 import org.springframework.beans.factory.support.BeanDefinitionRegistry;
@@ -16,9 +17,10 @@ public final class SubscriberSourcesRegistrar implements ImportBeanDefinitionReg
 
     @Override
     @SuppressWarnings("unchecked")
-    public void registerBeanDefinitions(AnnotationMetadata importingClassMetadata, BeanDefinitionRegistry registry) {
-        Map<String, Object> attributes = importingClassMetadata.getAnnotationAttributes(
-                EnableSubscriberSources.class.getName());
+    public void registerBeanDefinitions(
+            AnnotationMetadata importingClassMetadata, @NonNull BeanDefinitionRegistry registry) {
+        Map<String, Object> attributes =
+                importingClassMetadata.getAnnotationAttributes(EnableSubscriberSources.class.getName());
         if (attributes == null) {
             return;
         }
@@ -27,19 +29,18 @@ public final class SubscriberSourcesRegistrar implements ImportBeanDefinitionReg
         List<Class<? extends SubscriberSource>> sourceTypes = new ArrayList<>(declaredTypes.length);
         for (Class<?> declaredType : declaredTypes) {
             if (!SubscriberSource.class.isAssignableFrom(declaredType)) {
-                throw new IllegalArgumentException("@EnableSubscriberSources types must implement SubscriberSource: "
-                        + declaredType.getName());
+                throw new IllegalArgumentException(
+                        "@EnableSubscriberSources types must implement SubscriberSource: " + declaredType.getName());
             }
             if (!declaredType.isEnum()) {
-                throw new IllegalArgumentException("@EnableSubscriberSources only accepts enum types: "
-                        + declaredType.getName());
+                throw new IllegalArgumentException(
+                        "@EnableSubscriberSources only accepts enum types: " + declaredType.getName());
             }
             sourceTypes.add((Class<? extends SubscriberSource>) declaredType);
         }
 
         if (!sourceTypes.isEmpty()) {
-            var beanDefinition = BeanDefinitionBuilder
-                    .genericBeanDefinition(EnumSubscriberSourceCatalog.class)
+            var beanDefinition = BeanDefinitionBuilder.genericBeanDefinition(EnumSubscriberSourceCatalog.class)
                     .addConstructorArgValue(sourceTypes)
                     .getBeanDefinition();
             registry.registerBeanDefinition(

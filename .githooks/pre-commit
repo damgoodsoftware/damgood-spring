@@ -1,0 +1,125 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+
+is_spotless_target() {
+	local path=$1
+
+	case "$path" in
+		*.java)
+			[[ "$path" == src/* || "$path" == */src/* ]]
+			;;
+		build.gradle.kts | */build.gradle.kts | settings.gradle.kts)
+			return 0
+			;;
+		*)
+			return 1
+			;;
+	esac
+}
+
+declare -A staged_paths=()
+while IFS= read -r -d '' path; do
+	staged_paths["$path"]=1
+done < <(git diff --cached --name-only --no-renames --diff-filter=ACMR -z)
+
+if ((${#staged_paths[@]} == 0)); then
+	exit 0
+fi
+
+has_staged_target=false
+for path in "${!staged_paths[@]}"; do
+	if is_spotless_target "$path"; then
+		has_staged_target=true
+		break
+	fi
+done
+
+if [[ "$has_staged_target" == false ]]; then
+	exit 0
+fi
+
+declare -A partially_staged_paths=()
+while IFS= read -r -d '' path; do
+	if [[ ${staged_paths["$path"]+present} ]]; then
+		partially_staged_paths["$path"]=1
+	fi
+done < <(git diff --name-only --no-renames -z)
+
+partial_targets=()
+for path in "${!partially_staged_paths[@]}"; do
+	if is_spotless_target "$path"; then
+		partial_targets+=("$path")
+	fi
+done
+
+if ((${#partial_targets[@]} > 0)); then
+	echo "Commit stopped: Spotless-target files are partially staged." >&2
+	echo "Stage each complete file, or resolve its formatting and partial staging manually, then retry:" >&2
+	printf '  %q\n' "${partial_targets[@]}" >&2
+	exit 1
+fi
+
+declare -A before_hashes=()
+while IFS= read -r -d '' path; do
+	if is_spotless_target "$path" && [[ -f "$path" ]]; then
+		before_hashes["$path"]=$(git hash-object --no-filters -- "$path")
+	fi
+done < <(git ls-files -z --cached --others --exclude-standard)
+
+[ -n "${JAVA_HOME:-}" ] || export JAVA_HOME="$(grep -s '^org.gradle.java.home=' "${GRADLE_USER_HOME:-$HOME/.gradle}/gradle.properties" | cut -d'=' -f2- | tr -d '\r')"
+
+if ! ./gradlew spotlessApply; then
+	echo "Spotless could not apply formatting; commit stopped." >&2
+	exit 1
+fi
+
+declare -A changed_paths=()
+declare -A after_paths=()
+while IFS= read -r -d '' path; do
+	if is_spotless_target "$path" && [[ -f "$path" ]]; then
+		after_paths["$path"]=1
+		after_hash=$(git hash-object --no-filters -- "$path")
+		if [[ ${before_hashes["$path"]+present} ]]; then
+			if [[ ${before_hashes["$path"]} != "$after_hash" ]]; then
+				changed_paths["$path"]=1
+			fi
+		else
+			changed_paths["$path"]=1
+		fi
+	fi
+done < <(git ls-files -z --cached --others --exclude-standard)
+
+for path in "${!before_hashes[@]}"; do
+	if [[ ! ${after_paths["$path"]+present} ]]; then
+		changed_paths["$path"]=1
+	fi
+done
+
+if ((${#changed_paths[@]} == 0)); then
+	exit 0
+fi
+
+unselected_changes=()
+for path in "${!changed_paths[@]}"; do
+	if [[ ${staged_paths["$path"]+present} ]]; then
+		if [[ -f "$path" ]]; then
+			git add -- "$path"
+		else
+			git add -u -- "$path"
+		fi
+	else
+		unselected_changes+=("$path")
+	fi
+done
+
+if ((${#unselected_changes[@]} > 0)); then
+	echo "Commit stopped: Spotless changed files that were not fully staged." >&2
+	echo "Review and stage only the changes you want included, then retry:" >&2
+	printf '  %q\n' "${unselected_changes[@]}" >&2
+	exit 1
+fi
+
+echo "Spotless formatted and re-staged the fully staged files. Continuing with the commit."

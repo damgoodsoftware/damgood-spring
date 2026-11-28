@@ -26,3 +26,21 @@ The Google Sheets starter creates a lazy `Sheets` bean from ADC by default, unle
 On Windows, run `.\gradlew.bat test`.
 
 The modules target Java 21 and share a version through the root project. Import `damgood-spring-bom` in a consuming application to manage DamGood module versions, Spring Boot 4.2.0 dependencies, Google Libraries BOM 26.93.0, and Google Sheets API `v4-rev20261109-2.9.2`. The BOM manages library dependencies, not the Spring Boot Gradle plugin version.
+
+## Formatting
+
+Spotless enforces the project’s formatting: Palantir Java Format for Java code and ktlint for Gradle Kotlin scripts. Run
+`./gradlew spotlessApply` to format files, or `./gradlew spotlessCheck` to check formatting without changing files. The
+`check` task includes `spotlessCheck`.
+
+## Git hooks
+
+Enable the repository’s formatting hooks once in each clone, from the repository root:
+
+```shell
+git config core.hooksPath .githooks
+```
+
+The pre-commit hook runs `spotlessApply` for relevant changes and re-stages formatting in fully staged files. It stops
+the commit if formatting affects partially staged or unselected files, so you can review them. The pre-push hook runs
+`spotlessCheck` and blocks the push if formatting checks fail.

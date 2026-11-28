@@ -16,9 +16,7 @@ public class SubscriberSheetsAutoConfiguration {
 
     @Bean
     SubscriberStoreFactory googleSheetsSubscriberStoreFactory(
-            SubscribersProperties properties,
-            ObjectProvider<Sheets> sheetsProvider
-    ) {
+            SubscribersProperties properties, ObjectProvider<Sheets> sheetsProvider) {
         return new SubscriberStoreFactory() {
             @Override
             public boolean isConfigured() {

@@ -2,9 +2,7 @@ package com.damgoodsoftware.subscriber;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -38,8 +36,11 @@ class SubscriberServiceTest {
         }
     }
 
-    @Mock private SubscriberStore subscriberStore;
-    @Mock private ApplicationEventPublisher eventPublisher;
+    @Mock
+    private SubscriberStore subscriberStore;
+
+    @Mock
+    private ApplicationEventPublisher eventPublisher;
 
     private SubscriberPolicy policy;
     private SubscriberService subscriberService;
@@ -48,11 +49,7 @@ class SubscriberServiceTest {
     void setUp() {
         policy = new SubscriberPolicy(true, Set.of());
         subscriberService = new SubscriberService(
-                Optional.of(subscriberStore),
-                Clock.fixed(FIXED_NOW, ZoneOffset.UTC),
-                eventPublisher,
-                policy
-        );
+                Optional.of(subscriberStore), Clock.fixed(FIXED_NOW, ZoneOffset.UTC), eventPublisher, policy);
     }
 
     @Test
@@ -90,12 +87,8 @@ class SubscriberServiceTest {
     @Test
     void subscribe_whenDisabled_skipsStoreAndEvent() {
         policy = new SubscriberPolicy(false, Set.of());
-        subscriberService = new SubscriberService(
-                Optional.empty(),
-                Clock.fixed(FIXED_NOW, ZoneOffset.UTC),
-                eventPublisher,
-                policy
-        );
+        subscriberService =
+                new SubscriberService(Optional.empty(), Clock.fixed(FIXED_NOW, ZoneOffset.UTC), eventPublisher, policy);
 
         subscriberService.subscribe("user@example.com", AppSource.PAGE_A);
 
@@ -108,11 +101,7 @@ class SubscriberServiceTest {
     void subscribe_sourceOutsideConfiguredAllowList_rejectsSubmission() {
         policy = new SubscriberPolicy(true, Set.of(SimpleSubscriberSource.of("other-source")));
         subscriberService = new SubscriberService(
-                Optional.of(subscriberStore),
-                Clock.fixed(FIXED_NOW, ZoneOffset.UTC),
-                eventPublisher,
-                policy
-        );
+                Optional.of(subscriberStore), Clock.fixed(FIXED_NOW, ZoneOffset.UTC), eventPublisher, policy);
 
         assertThatThrownBy(() -> subscriberService.subscribe("user@example.com", AppSource.PAGE_A))
                 .isInstanceOf(IllegalArgumentException.class)
@@ -125,11 +114,7 @@ class SubscriberServiceTest {
     @Test
     void subscribe_withoutStoreWhenEnabled_failsClearly() {
         assertThatThrownBy(() -> new SubscriberService(
-                Optional.empty(),
-                Clock.fixed(FIXED_NOW, ZoneOffset.UTC),
-                eventPublisher,
-                policy
-        ))
+                        Optional.empty(), Clock.fixed(FIXED_NOW, ZoneOffset.UTC), eventPublisher, policy))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("no SubscriberStore");
     }

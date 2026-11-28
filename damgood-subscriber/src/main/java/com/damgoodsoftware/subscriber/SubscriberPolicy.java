@@ -1,10 +1,6 @@
 package com.damgoodsoftware.subscriber;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-import java.util.Locale;
-import java.util.Objects;
+import java.util.*;
 
 /**
  * Defines whether subscriber signups and their sources are allowed.
@@ -19,7 +15,7 @@ public final class SubscriberPolicy {
         List<SubscriberSource> sources = new ArrayList<>();
         if (enabledSources != null) {
             for (SubscriberSource source : enabledSources) {
-                source = Objects.requireNonNull(source, "enabled source must not be null");
+                Objects.requireNonNull(source, "enabled source must not be null");
                 requireNonblankSlug(source.slug());
                 sources.add(source);
             }
@@ -44,8 +40,10 @@ public final class SubscriberPolicy {
             return false;
         }
         String normalizedSlug = normalize(slug);
-        return enabledSources.isEmpty() || enabledSources.stream()
-                .anyMatch(enabledSource -> normalize(enabledSource.slug()).equals(normalizedSlug));
+        return enabledSources.isEmpty()
+                || enabledSources.stream()
+                        .anyMatch(
+                                enabledSource -> normalize(enabledSource.slug()).equals(normalizedSlug));
     }
 
     /**

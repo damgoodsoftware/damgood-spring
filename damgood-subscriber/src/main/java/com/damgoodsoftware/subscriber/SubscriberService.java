@@ -24,18 +24,19 @@ public class SubscriberService {
             SubscriberStore subscriberStore,
             Clock clock,
             ApplicationEventPublisher eventPublisher,
-            SubscriberPolicy policy
-    ) {
-        this(Optional.of(Objects.requireNonNull(subscriberStore, "subscriberStore must not be null")),
-                clock, eventPublisher, policy);
+            SubscriberPolicy policy) {
+        this(
+                Optional.of(Objects.requireNonNull(subscriberStore, "subscriberStore must not be null")),
+                clock,
+                eventPublisher,
+                policy);
     }
 
     public SubscriberService(
             Optional<SubscriberStore> subscriberStore,
             Clock clock,
             ApplicationEventPublisher eventPublisher,
-            SubscriberPolicy policy
-    ) {
+            SubscriberPolicy policy) {
         this.subscriberStore = Objects.requireNonNull(subscriberStore, "subscriberStore must not be null");
         this.clock = Objects.requireNonNull(clock, "clock must not be null");
         this.eventPublisher = Objects.requireNonNull(eventPublisher, "eventPublisher must not be null");

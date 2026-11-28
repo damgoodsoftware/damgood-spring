@@ -22,6 +22,8 @@ dependencies {
 mavenPublishing {
     pom {
         name.set("DamGood Spring BOM")
-        description.set("Dependency management platform for DamGood Spring modules and their supported Spring Boot and Google client dependencies.")
+        description.set(
+            "Dependency management platform for DamGood Spring modules and their supported Spring Boot and Google client dependencies.",
+        )
     }
 }

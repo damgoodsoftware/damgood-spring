@@ -4,7 +4,11 @@ google-cloud-libraries = "26.93.0"
 google-sheets-api = "v4-rev20261109-2.9.2"
 vanniktech-maven-publish = "0.37.0"
 allegro-tech-build-axion-release = "1.18.18"
+spotless = "8.10.4"
+palantir-java-format = "2.103.0"
+ktlint = "1.8.0"
 
 [plugins]
 allegro-tech-build-axion-release = { id = "pl.allegro.tech.build.axion-release", version.ref = "allegro-tech-build-axion-release" }
 vanniktech-maven-publish = { id = "com.vanniktech.maven.publish", version.ref = "vanniktech-maven-publish" }
+spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }

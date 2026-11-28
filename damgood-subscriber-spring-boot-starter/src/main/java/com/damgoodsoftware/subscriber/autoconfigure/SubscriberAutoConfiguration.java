@@ -1,19 +1,8 @@
 package com.damgoodsoftware.subscriber.autoconfigure;
 
-import com.damgoodsoftware.subscriber.SimpleSubscriberSource;
-import com.damgoodsoftware.subscriber.SubscriberPolicy;
-import com.damgoodsoftware.subscriber.SubscriberSource;
-import com.damgoodsoftware.subscriber.SubscriberSourceCatalog;
-import com.damgoodsoftware.subscriber.SubscriberService;
-import com.damgoodsoftware.subscriber.SubscriberStore;
+import com.damgoodsoftware.subscriber.*;
 import java.time.Clock;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -37,10 +26,9 @@ public class SubscriberAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean
     public SubscriberPolicy subscriberPolicy(
-            SubscribersProperties properties,
-            ObjectProvider<SubscriberSourceCatalog> sourceCatalogProvider
-    ) {
-        List<SubscriberSourceCatalog> catalogs = sourceCatalogProvider.orderedStream().toList();
+            SubscribersProperties properties, ObjectProvider<SubscriberSourceCatalog> sourceCatalogProvider) {
+        List<SubscriberSourceCatalog> catalogs =
+                sourceCatalogProvider.orderedStream().toList();
         Collection<SubscriberSource> enabledSources = resolveEnabledSources(properties.getEnabledSources(), catalogs);
         return new SubscriberPolicy(properties.isEnabled(), enabledSources);
     }
@@ -58,8 +46,7 @@ public class SubscriberAutoConfiguration {
             ObjectProvider<SubscriberStoreFactory> storeFactoryProvider,
             Clock clock,
             ApplicationEventPublisher eventPublisher,
-            SubscriberPolicy policy
-    ) {
+            SubscriberPolicy policy) {
         List<SubscriberStore> stores = storeProvider.orderedStream().toList();
         Optional<SubscriberStore> store;
         if (stores.size() == 1) {
@@ -70,7 +57,8 @@ public class SubscriberAutoConfiguration {
             throw new IllegalStateException(
                     "Subscriber signups are enabled but multiple SubscriberStore beans are configured");
         } else {
-            List<SubscriberStoreFactory> configuredFactories = storeFactoryProvider.orderedStream()
+            List<SubscriberStoreFactory> configuredFactories = storeFactoryProvider
+                    .orderedStream()
                     .filter(SubscriberStoreFactory::isConfigured)
                     .toList();
             if (configuredFactories.size() > 1) {
@@ -78,8 +66,7 @@ public class SubscriberAutoConfiguration {
                         "Subscriber signups are enabled but multiple subscriber storage configurations are active");
             }
             if (configuredFactories.isEmpty()) {
-                throw new IllegalStateException(
-                        "Subscriber signups are enabled but no SubscriberStore is configured");
+                throw new IllegalStateException("Subscriber signups are enabled but no SubscriberStore is configured");
             }
             store = Optional.of(configuredFactories.getFirst().createStore());
         }
@@ -87,9 +74,7 @@ public class SubscriberAutoConfiguration {
     }
 
     private static Collection<SubscriberSource> resolveEnabledSources(
-            Collection<String> enabledSourceSlugs,
-            List<SubscriberSourceCatalog> catalogs
-    ) {
+            Collection<String> enabledSourceSlugs, List<SubscriberSourceCatalog> catalogs) {
         Map<String, SubscriberSource> registeredSources = new LinkedHashMap<>();
         for (SubscriberSourceCatalog catalog : catalogs) {
             Collection<? extends SubscriberSource> catalogSources = catalog.sources();

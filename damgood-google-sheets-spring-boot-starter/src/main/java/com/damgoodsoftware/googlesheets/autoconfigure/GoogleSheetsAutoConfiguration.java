@@ -25,12 +25,7 @@ import org.springframework.util.StringUtils;
  */
 @AutoConfiguration
 @ConditionalOnClass({Sheets.class, GoogleCredentials.class})
-@ConditionalOnProperty(
-        prefix = "damgood.google.sheets",
-        name = "enabled",
-        havingValue = "true",
-        matchIfMissing = true
-)
+@ConditionalOnProperty(prefix = "damgood.google.sheets", name = "enabled", havingValue = "true", matchIfMissing = true)
 @EnableConfigurationProperties(GoogleSheetsProperties.class)
 public class GoogleSheetsAutoConfiguration {
 
@@ -40,8 +35,8 @@ public class GoogleSheetsAutoConfiguration {
     public Sheets googleSheetsClient(
             GoogleSheetsProperties properties,
             Environment environment,
-            ObjectProvider<GoogleCredentials> credentialsProvider
-    ) throws IOException, GeneralSecurityException {
+            ObjectProvider<GoogleCredentials> credentialsProvider)
+            throws IOException, GeneralSecurityException {
         GoogleCredentials credentials = credentialsProvider.getIfAvailable();
         if (credentials == null) {
             credentials = GoogleCredentials.getApplicationDefault();
@@ -54,9 +49,9 @@ public class GoogleSheetsAutoConfiguration {
         }
 
         return new Sheets.Builder(
-                new NetHttpTransport(),
-                GsonFactory.getDefaultInstance(),
-                new HttpCredentialsAdapter(credentials))
+                        new NetHttpTransport(),
+                        GsonFactory.getDefaultInstance(),
+                        new HttpCredentialsAdapter(credentials))
                 .setApplicationName(applicationName)
                 .build();
     }

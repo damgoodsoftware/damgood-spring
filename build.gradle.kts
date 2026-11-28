@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.allegro.tech.build.axion.release)
     alias(libs.plugins.vanniktech.maven.publish) apply false
+    alias(libs.plugins.spotless)
 }
 
 scmVersion {
@@ -9,19 +10,22 @@ scmVersion {
     }
 }
 
-val resolvedVersion: Provider<String> = providers.environmentVariable("VERSION")
-    .map { it.removePrefix("v") }
-    .orElse(providers.provider { scmVersion.version })
+val resolvedVersion: Provider<String> =
+    providers
+        .environmentVariable("VERSION")
+        .map { it.removePrefix("v") }
+        .orElse(providers.provider { scmVersion.version })
 
 allprojects {
     version = resolvedVersion.get()
 
     val isJitpack = providers.environmentVariable("JITPACK").isPresent
-    group = if (isJitpack) {
-        "com.github.damgoodsoftware.damgood-spring"
-    } else {
-        "com.damgoodsoftware.spring"
-    }
+    group =
+        if (isJitpack) {
+            "com.github.damgoodsoftware.damgood-spring"
+        } else {
+            "com.damgoodsoftware.spring"
+        }
 
     repositories {
         mavenCentral()
@@ -33,6 +37,8 @@ allprojects {
 }
 
 subprojects {
+    apply(plugin = "com.diffplug.spotless")
+
     plugins.withId("java") {
         extensions.configure<JavaPluginExtension> {
             toolchain {
@@ -96,5 +102,28 @@ subprojects {
 
     tasks.withType<Test>().configureEach {
         useJUnitPlatform()
+    }
+}
+
+allprojects {
+    val isRootProject = this == rootProject
+
+    extensions.configure<com.diffplug.gradle.spotless.SpotlessExtension> {
+        java {
+            target("src/**/*.java")
+            palantirJavaFormat(
+                libs.versions.palantir.java.format
+                    .get(),
+            )
+        }
+
+        kotlinGradle {
+            if (isRootProject) {
+                target("build.gradle.kts", "settings.gradle.kts")
+            } else {
+                target("build.gradle.kts")
+            }
+            ktlint(libs.versions.ktlint.get())
+        }
     }
 }

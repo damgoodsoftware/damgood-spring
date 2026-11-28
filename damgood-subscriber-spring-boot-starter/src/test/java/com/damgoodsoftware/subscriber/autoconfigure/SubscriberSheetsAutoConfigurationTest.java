@@ -20,8 +20,7 @@ class SubscriberSheetsAutoConfigurationTest {
             .withConfiguration(AutoConfigurations.of(
                     ConfigurationPropertiesAutoConfiguration.class,
                     SubscriberAutoConfiguration.class,
-                    SubscriberSheetsAutoConfiguration.class
-            ));
+                    SubscriberSheetsAutoConfiguration.class));
 
     @Configuration(proxyBeanMethods = false)
     static class CustomPrefixConfiguration {
@@ -59,7 +58,8 @@ class SubscriberSheetsAutoConfigurationTest {
                 .run(context -> {
                     assertThat(context).hasNotFailed();
                     assertThat(context).hasSingleBean(SubscriberService.class);
-                    assertThat(context.getBean(SubscriberStoreFactory.class).isConfigured()).isTrue();
+                    assertThat(context.getBean(SubscriberStoreFactory.class).isConfigured())
+                            .isTrue();
                     assertThat(context.getBean(SubscriberStoreFactory.class).createStore())
                             .isInstanceOf(GoogleSheetsSubscriberStore.class);
                 });
@@ -90,8 +90,14 @@ class SubscriberSheetsAutoConfigurationTest {
     @Test
     void multipleConfiguredStoreFactoriesFailRatherThanChoosingOne() {
         contextRunner
-                .withBean("firstStoreFactory", SubscriberStoreFactory.class, () -> emptyFactory())
-                .withBean("secondStoreFactory", SubscriberStoreFactory.class, () -> emptyFactory())
+                .withBean(
+                        "firstStoreFactory",
+                        SubscriberStoreFactory.class,
+                        SubscriberSheetsAutoConfigurationTest::emptyFactory)
+                .withBean(
+                        "secondStoreFactory",
+                        SubscriberStoreFactory.class,
+                        SubscriberSheetsAutoConfigurationTest::emptyFactory)
                 .run(context -> {
                     assertThat(context).hasFailed();
                     assertThat(context.getStartupFailure())
