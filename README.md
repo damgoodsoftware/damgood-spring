@@ -1,5 +1,8 @@
 # damgood-spring
 
+[![CI](https://github.com/damgoodsoftware/damgood-spring/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/damgoodsoftware/damgood-spring/actions/workflows/ci.yml)
+[![Latest Release](https://img.shields.io/github/v/release/damgoodsoftware/damgood-spring)](https://github.com/damgoodsoftware/damgood-spring/releases/latest)
+
 Gradle multi-project build for DamGood's Spring libraries and starters.
 
 ## Modules
