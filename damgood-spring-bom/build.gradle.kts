@@ -1,6 +1,6 @@
 plugins {
     `java-platform`
-    `maven-publish`
+    id("com.vanniktech.maven.publish")
 }
 
 javaPlatform {
@@ -19,10 +19,9 @@ dependencies {
     }
 }
 
-publishing {
-    publications {
-        create<MavenPublication>("mavenJava") {
-            from(components["javaPlatform"])
-        }
+mavenPublishing {
+    pom {
+        name.set("DamGood Spring BOM")
+        description.set("Dependency management platform for DamGood Spring modules and their supported Spring Boot and Google client dependencies.")
     }
 }

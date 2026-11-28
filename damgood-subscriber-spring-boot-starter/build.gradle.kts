@@ -1,14 +1,6 @@
 plugins {
     `java-library`
-    `maven-publish`
-}
-
-java {
-    toolchain {
-        languageVersion.set(JavaLanguageVersion.of(21))
-    }
-    withSourcesJar()
-    withJavadocJar()
+    id("com.vanniktech.maven.publish")
 }
 
 dependencies {
@@ -25,18 +17,9 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
-publishing {
-    publications {
-        create<MavenPublication>("mavenJava") {
-            from(components["java"])
-            versionMapping {
-                usage("java-api") {
-                    fromResolutionOf("runtimeClasspath")
-                }
-                usage("java-runtime") {
-                    fromResolutionResult()
-                }
-            }
-        }
+mavenPublishing {
+    pom {
+        name.set("DamGood Subscriber Spring Boot Starter")
+        description.set("Spring Boot auto-configuration for DamGood subscriber services, validation, and subscriber stores, including Google Sheets persistence when configured.")
     }
 }
