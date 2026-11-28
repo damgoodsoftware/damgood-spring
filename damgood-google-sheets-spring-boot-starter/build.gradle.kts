@@ -4,10 +4,10 @@ plugins {
 }
 
 dependencies {
-    implementation(platform("org.springframework.boot:spring-boot-dependencies:4.2.0"))
-    implementation(platform("com.google.cloud:libraries-bom:26.93.0"))
-    annotationProcessor(platform("org.springframework.boot:spring-boot-dependencies:4.2.0"))
-    api("com.google.apis:google-api-services-sheets:v4-rev20261109-2.9.2")
+    implementation(platform("org.springframework.boot:spring-boot-dependencies:${libs.versions.spring.boot.get()}"))
+    implementation(platform("com.google.cloud:libraries-bom:${libs.versions.google.cloud.libraries.get()}"))
+    annotationProcessor(platform("org.springframework.boot:spring-boot-dependencies:${libs.versions.spring.boot.get()}"))
+    api("com.google.apis:google-api-services-sheets:${libs.versions.google.sheets.api.get()}")
     implementation("org.springframework.boot:spring-boot-autoconfigure")
     implementation("com.google.auth:google-auth-library-oauth2-http")
     implementation("com.google.api-client:google-api-client")

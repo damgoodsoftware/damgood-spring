@@ -1,0 +1,8 @@
+[versions]
+spring-boot = "4.2.0"
+google-cloud-libraries = "26.93.0"
+google-sheets-api = "v4-rev20261109-2.9.2"
+vanniktech-maven-publish = "0.37.0"
+
+[plugins]
+vanniktech-maven-publish = { id = "com.vanniktech.maven.publish", version.ref = "vanniktech-maven-publish" }

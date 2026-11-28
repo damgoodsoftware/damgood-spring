@@ -4,7 +4,7 @@ plugins {
 }
 
 dependencies {
-    implementation(platform("org.springframework.boot:spring-boot-dependencies:4.2.0"))
+    implementation(platform("org.springframework.boot:spring-boot-dependencies:${libs.versions.spring.boot.get()}"))
     api("org.springframework:spring-context")
     implementation("org.slf4j:slf4j-api")
 
