@@ -1,17 +1,26 @@
 plugins {
+    alias(libs.plugins.allegro.tech.build.axion.release)
     alias(libs.plugins.vanniktech.maven.publish) apply false
 }
 
-val releaseVersion = providers.gradleProperty("releaseVersion")
+scmVersion {
+    tag {
+        prefix.set("v") // Matches tags like v1.0.0
+    }
+}
+
+val resolvedVersion: Provider<String> = providers.environmentVariable("VERSION")
     .map { it.removePrefix("v") }
-    .orElse("0.1.0-SNAPSHOT")
+    .orElse(providers.provider { scmVersion.version })
 
 allprojects {
-    if (System.getenv("JITPACK") != null) {
-        group = "com.github.damgoodsoftware.damgood-spring"
+    version = resolvedVersion.get()
+
+    val isJitpack = providers.environmentVariable("JITPACK").isPresent
+    group = if (isJitpack) {
+        "com.github.damgoodsoftware.damgood-spring"
     } else {
-        group = "com.damgoodsoftware.spring"
-        version = releaseVersion.get()
+        "com.damgoodsoftware.spring"
     }
 
     repositories {
@@ -19,7 +28,7 @@ allprojects {
     }
 
     tasks.withType<GenerateModuleMetadata>().configureEach {
-        enabled = false
+        enabled = !isJitpack
     }
 }
 
@@ -65,8 +74,8 @@ subprojects {
         }
 
         plugins.withId("java-library") {
-            extensions.configure<org.gradle.api.publish.PublishingExtension> {
-                publications.withType<org.gradle.api.publish.maven.MavenPublication>().configureEach {
+            extensions.configure<PublishingExtension> {
+                publications.withType<MavenPublication>().configureEach {
                     versionMapping {
                         usage("java-api") {
                             fromResolutionOf("runtimeClasspath")
