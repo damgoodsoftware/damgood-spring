@@ -8,6 +8,9 @@ Gradle multi-project build for DamGood's Spring libraries and starters.
 ## Modules
 
 - `damgood-subscriber` — subscriber model, service, Spring event, storage contract, and source policy.
+- `damgood-email` — transport-neutral email message, sender, and email-source contracts.
+- `damgood-email-spring-boot-starter` — `EmailSender` adapters for an available Spring `JavaMailSender` or Google
+  `Gmail` client.
 - `damgood-subscriber-spring-boot-starter` — Spring Boot configuration, validation, and subscriber store auto-configuration, including Google Sheets persistence when configured.
 - `damgood-google-apis-spring-boot-starter` — shared Google credentials plus conditional Gmail and Sheets API client
   auto-configuration using Application Default Credentials (ADC).

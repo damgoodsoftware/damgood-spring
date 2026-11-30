@@ -1,0 +1,4 @@
+com.damgoodsoftware.email.autoconfigure.EmailPropertiesAutoConfiguration
+com.damgoodsoftware.email.autoconfigure.JavaMailEmailSenderAutoConfiguration
+com.damgoodsoftware.email.autoconfigure.GmailEmailSenderAutoConfiguration
+com.damgoodsoftware.email.autoconfigure.EmailTransportValidationAutoConfiguration
