@@ -48,20 +48,6 @@ while IFS= read -r -d '' path; do
 	fi
 done < <(git diff --name-only --no-renames -z)
 
-partial_targets=()
-for path in "${!partially_staged_paths[@]}"; do
-	if is_spotless_target "$path"; then
-		partial_targets+=("$path")
-	fi
-done
-
-if ((${#partial_targets[@]} > 0)); then
-	echo "Commit stopped: Spotless-target files are partially staged." >&2
-	echo "Stage each complete file, or resolve its formatting and partial staging manually, then retry:" >&2
-	printf '  %q\n' "${partial_targets[@]}" >&2
-	exit 1
-fi
-
 declare -A before_hashes=()
 while IFS= read -r -d '' path; do
 	if is_spotless_target "$path" && [[ -f "$path" ]]; then
@@ -102,9 +88,12 @@ if ((${#changed_paths[@]} == 0)); then
 	exit 0
 fi
 
+partially_staged_changes=()
 unselected_changes=()
 for path in "${!changed_paths[@]}"; do
-	if [[ ${staged_paths["$path"]+present} ]]; then
+	if [[ ${partially_staged_paths["$path"]+present} ]]; then
+		partially_staged_changes+=("$path")
+	elif [[ ${staged_paths["$path"]+present} ]]; then
 		if [[ -f "$path" ]]; then
 			git add -- "$path"
 		else
@@ -115,10 +104,19 @@ for path in "${!changed_paths[@]}"; do
 	fi
 done
 
+if ((${#partially_staged_changes[@]} > 0)); then
+	echo "Commit stopped: Spotless changed partially staged files." >&2
+	echo "Review and stage the formatted changes manually, then retry:" >&2
+	printf '  %q\n' "${partially_staged_changes[@]}" >&2
+fi
+
 if ((${#unselected_changes[@]} > 0)); then
-	echo "Commit stopped: Spotless changed files that were not fully staged." >&2
+	echo "Commit stopped: Spotless changed files that were not staged." >&2
 	echo "Review and stage only the changes you want included, then retry:" >&2
 	printf '  %q\n' "${unselected_changes[@]}" >&2
+fi
+
+if ((${#partially_staged_changes[@]} > 0 || ${#unselected_changes[@]} > 0)); then
 	exit 1
 fi
 

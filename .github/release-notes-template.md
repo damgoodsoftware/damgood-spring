@@ -2,4 +2,4 @@
 
 - [damgood-subscriber](https://central.sonatype.com/artifact/com.damgoodsoftware.spring/damgood-subscriber/{{VERSION}})
 - [damgood-subscriber-spring-boot-starter](https://central.sonatype.com/artifact/com.damgoodsoftware.spring/damgood-subscriber-spring-boot-starter/{{VERSION}})
-- [damgood-google-sheets-spring-boot-starter](https://central.sonatype.com/artifact/com.damgoodsoftware.spring/damgood-google-sheets-spring-boot-starter/{{VERSION}})
+- [damgood-google-apis-spring-boot-starter](https://central.sonatype.com/artifact/com.damgoodsoftware.spring/damgood-google-apis-spring-boot-starter/{{VERSION}})

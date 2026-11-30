@@ -1,0 +1,3 @@
+com.damgoodsoftware.googleapis.autoconfigure.GoogleApisAutoConfiguration
+com.damgoodsoftware.googlemail.autoconfigure.GoogleGmailAutoConfiguration
+com.damgoodsoftware.googlesheets.autoconfigure.GoogleSheetsAutoConfiguration

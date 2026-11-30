@@ -14,8 +14,9 @@ dependencies {
     constraints {
         api(project(":damgood-subscriber"))
         api(project(":damgood-subscriber-spring-boot-starter"))
-        api(project(":damgood-google-sheets-spring-boot-starter"))
+        api(project(":damgood-google-apis-spring-boot-starter"))
         api("com.google.apis:google-api-services-sheets:${libs.versions.google.sheets.api.get()}")
+        api("com.google.apis:google-api-services-gmail:${libs.versions.google.gmail.api.get()}")
     }
 }
 
