@@ -97,7 +97,7 @@ class GoogleSheetsAutoConfigurationTest {
 
     @Test
     void defaultsApplicationNameWhenSpringApplicationNameIsMissing() {
-        contextRunner.run(context -> {
+        contextRunner.withUserConfiguration(TestCredentialsConfiguration.class).run(context -> {
             assertThat(context).hasNotFailed();
             assertThat(context.getBean(GoogleSheetsSettings.class).applicationName())
                     .isEqualTo("DamGood");
