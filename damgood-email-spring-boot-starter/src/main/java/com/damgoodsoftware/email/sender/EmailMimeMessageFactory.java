@@ -26,13 +26,13 @@ final class EmailMimeMessageFactory {
         MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, multipart, StandardCharsets.UTF_8.name());
 
         helper.setTo(email.recipient());
-        if (StringUtils.hasText(sender.getFromName())) {
-            helper.setFrom(sender.getFrom(), sender.getFromName());
+        if (StringUtils.hasText(sender.fromName())) {
+            helper.setFrom(sender.from(), sender.fromName());
         } else {
-            helper.setFrom(sender.getFrom());
+            helper.setFrom(sender.from());
         }
-        if (StringUtils.hasText(sender.getReplyTo())) {
-            helper.setReplyTo(sender.getReplyTo());
+        if (StringUtils.hasText(sender.replyTo())) {
+            helper.setReplyTo(sender.replyTo());
         }
         helper.setSubject(email.subject());
 

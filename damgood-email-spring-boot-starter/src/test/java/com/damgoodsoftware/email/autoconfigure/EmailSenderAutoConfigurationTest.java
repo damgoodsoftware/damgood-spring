@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
 import com.damgoodsoftware.email.EmailSender;
+import com.damgoodsoftware.email.SimpleEmailSource;
 import com.damgoodsoftware.email.sender.GmailApiEmailSender;
 import com.damgoodsoftware.email.sender.JavaMailEmailSender;
 import com.google.api.services.gmail.Gmail;
@@ -102,6 +103,37 @@ class EmailSenderAutoConfigurationTest {
                 .run(context -> {
                     assertThat(context).hasNotFailed();
                     assertThat(context).doesNotHaveBean(EmailSender.class);
+                });
+    }
+
+    @Test
+    void bindsSenderProfilesAndDefaultsToEnabledWithNoProfiles() {
+        contextRunner.run(context -> {
+            assertThat(context).hasNotFailed();
+
+            EmailProperties properties = context.getBean(EmailProperties.class);
+            assertThat(properties.enabled()).isTrue();
+            assertThat(properties.senders()).isEmpty();
+        });
+
+        contextRunner
+                .withPropertyValues(
+                        "damgood.email.senders.primary.from=sender@example.com",
+                        "damgood.email.senders.primary.from-name=Example Sender",
+                        "damgood.email.senders.primary.reply-to=replies@example.com")
+                .run(context -> {
+                    assertThat(context).hasNotFailed();
+
+                    EmailProperties properties = context.getBean(EmailProperties.class);
+                    assertThat(properties.senders())
+                            .containsEntry(
+                                    "primary",
+                                    new EmailProperties.SenderProperties(
+                                            "sender@example.com", "Example Sender", "replies@example.com"));
+                    assertThat(properties
+                                    .requireSender(SimpleEmailSource.of("primary"))
+                                    .from())
+                            .isEqualTo("sender@example.com");
                 });
     }
 }

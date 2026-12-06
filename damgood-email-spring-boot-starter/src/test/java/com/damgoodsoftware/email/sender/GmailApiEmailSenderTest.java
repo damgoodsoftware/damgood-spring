@@ -13,6 +13,7 @@ import com.google.api.services.gmail.Gmail;
 import com.google.api.services.gmail.model.Message;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 class GmailApiEmailSenderTest {
@@ -30,28 +31,25 @@ class GmailApiEmailSenderTest {
 
         GmailApiEmailSender sender = new GmailApiEmailSender(gmail, emailProperties());
         sender.send(new EmailMessage(
-                "traveler@example.com",
-                "Welcome aboard",
-                new EmailBody("Plain welcome", "<p>HTML welcome</p>"),
-                SimpleEmailSource.of("welcome")));
+                "recipient@example.com",
+                "Test message",
+                new EmailBody("Plain content", "<p>HTML content</p>"),
+                SimpleEmailSource.of("primary")));
 
         var messageCaptor = org.mockito.ArgumentCaptor.forClass(Message.class);
         verify(messages).send(eq("me"), messageCaptor.capture());
         String mime = new String(
                 Base64.getUrlDecoder().decode(messageCaptor.getValue().getRaw()), StandardCharsets.UTF_8);
-        assertThat(mime).contains("To: traveler@example.com");
-        assertThat(mime).contains("From: Not So Jet Set <welcome@example.com>");
-        assertThat(mime).contains("Subject: Welcome aboard");
-        assertThat(mime).contains("Plain welcome");
-        assertThat(mime).contains("<p>HTML welcome</p>");
+        assertThat(mime).contains("To: recipient@example.com");
+        assertThat(mime).contains("From: Example Sender <sender@example.com>");
+        assertThat(mime).contains("Subject: Test message");
+        assertThat(mime).contains("Plain content");
+        assertThat(mime).contains("<p>HTML content</p>");
     }
 
     private EmailProperties emailProperties() {
-        EmailProperties properties = new EmailProperties();
-        EmailProperties.SenderProperties welcome = new EmailProperties.SenderProperties();
-        welcome.setFrom("welcome@example.com");
-        welcome.setFromName("Not So Jet Set");
-        properties.getSenders().put("welcome", welcome);
-        return properties;
+        return new EmailProperties(
+                true,
+                Map.of("primary", new EmailProperties.SenderProperties("sender@example.com", "Example Sender", null)));
     }
 }

@@ -11,6 +11,7 @@ import com.damgoodsoftware.email.SimpleEmailSource;
 import com.damgoodsoftware.email.autoconfigure.EmailProperties;
 import jakarta.mail.Session;
 import jakarta.mail.internet.MimeMessage;
+import java.util.Map;
 import java.util.Properties;
 import org.junit.jupiter.api.Test;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -26,25 +27,26 @@ class JavaMailEmailSenderTest {
         JavaMailEmailSender sender = new JavaMailEmailSender(mailSender, properties);
 
         sender.send(new EmailMessage(
-                "traveler@example.com",
-                "Welcome aboard",
-                new EmailBody("Plain welcome", "<p>HTML welcome</p>"),
-                SimpleEmailSource.of("welcome")));
+                "recipient@example.com",
+                "Test message",
+                new EmailBody("Plain content", "<p>HTML content</p>"),
+                SimpleEmailSource.of("primary")));
 
         mimeMessage.saveChanges();
         verify(mailSender).send(mimeMessage);
-        assertThat(mimeMessage.getFrom()[0].toString()).contains("Not So Jet Set");
-        assertThat(mimeMessage.getFrom()[0].toString()).contains("welcome@example.com");
+        assertThat(mimeMessage.getFrom()[0].toString()).contains("Example Sender");
+        assertThat(mimeMessage.getFrom()[0].toString()).contains("sender@example.com");
         assertThat(mimeMessage.getRecipients(MimeMessage.RecipientType.TO)[0].toString())
-                .isEqualTo("traveler@example.com");
+                .isEqualTo("recipient@example.com");
         assertThat(mimeMessage.getReplyTo()[0].toString()).isEqualTo("replies@example.com");
-        assertThat(mimeMessage.getSubject()).isEqualTo("Welcome aboard");
+        assertThat(mimeMessage.getSubject()).isEqualTo("Test message");
         assertThat(mimeMessage.getContentType()).contains("multipart/");
     }
 
     @Test
     void rejectsUnconfiguredEmailSource() {
-        JavaMailEmailSender sender = new JavaMailEmailSender(mock(JavaMailSender.class), new EmailProperties());
+        JavaMailEmailSender sender =
+                new JavaMailEmailSender(mock(JavaMailSender.class), new EmailProperties(true, Map.of()));
 
         assertThatThrownBy(() -> sender.send(new EmailMessage(
                         "traveler@example.com",
@@ -56,12 +58,11 @@ class JavaMailEmailSenderTest {
     }
 
     private EmailProperties emailProperties() {
-        EmailProperties properties = new EmailProperties();
-        EmailProperties.SenderProperties welcome = new EmailProperties.SenderProperties();
-        welcome.setFrom("welcome@example.com");
-        welcome.setFromName("Not So Jet Set");
-        welcome.setReplyTo("replies@example.com");
-        properties.getSenders().put("welcome", welcome);
-        return properties;
+        return new EmailProperties(
+                true,
+                Map.of(
+                        "primary",
+                        new EmailProperties.SenderProperties(
+                                "sender@example.com", "Example Sender", "replies@example.com")));
     }
 }

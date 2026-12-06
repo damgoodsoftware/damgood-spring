@@ -9,10 +9,12 @@ dependencies {
     annotationProcessor(platform("org.springframework.boot:spring-boot-dependencies:${libs.versions.spring.boot.get()}"))
     implementation("org.springframework.boot:spring-boot-autoconfigure")
     implementation("org.springframework.boot:spring-boot-starter-mail")
+    compileOnly("org.thymeleaf:thymeleaf-spring6")
     compileOnly("com.google.apis:google-api-services-gmail:${libs.versions.google.gmail.api.get()}")
     annotationProcessor("org.springframework.boot:spring-boot-configuration-processor")
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
+    testImplementation("org.thymeleaf:thymeleaf-spring6")
     testImplementation("com.google.apis:google-api-services-gmail:${libs.versions.google.gmail.api.get()}")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
