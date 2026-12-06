@@ -6,8 +6,10 @@ import com.google.api.client.http.javanet.NetHttpTransport;
 import com.google.api.client.json.gson.GsonFactory;
 import com.google.api.services.gmail.Gmail;
 import com.google.api.services.gmail.GmailScopes;
+import com.google.auth.Credentials;
 import com.google.auth.http.HttpCredentialsAdapter;
 import com.google.auth.oauth2.GoogleCredentials;
+import java.io.IOException;
 import java.security.GeneralSecurityException;
 import java.util.Collections;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
@@ -37,9 +39,16 @@ public class GoogleGmailAutoConfiguration {
     @Bean
     @Lazy
     @ConditionalOnMissingBean(Gmail.class)
-    public Gmail googleGmailClient(GoogleGmailSettings settings, GoogleCredentials credentials)
-            throws GeneralSecurityException {
-        GoogleCredentials scopedCredentials = credentials.createScoped(Collections.singleton(GmailScopes.GMAIL_SEND));
+    public Gmail googleGmailClient(
+            GoogleGmailSettings settings, GoogleGmailProperties gmailProperties, GoogleCredentials credentials)
+            throws GeneralSecurityException, IOException {
+        Credentials scopedCredentials;
+        String delegatedUser = gmailProperties.delegatedUser();
+        if (gmailProperties.hasDelegatedUser()) {
+            scopedCredentials = GoogleGmailDelegatedCredentials.create(credentials, delegatedUser);
+        } else {
+            scopedCredentials = credentials.createScoped(Collections.singleton(GmailScopes.GMAIL_SEND));
+        }
 
         return new Gmail.Builder(
                         new NetHttpTransport(),
